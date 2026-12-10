@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080e17"><title>星野漂流</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<main>
+  <header><div class="brand"><span class="mark" aria-hidden="true">✧</span><div><h1>星野漂流</h1><span class="latin">STELLAR DRIFT</span></div></div><div class="clock"><span id="status" class="status">深空航行</span><span id="time">航行 00:00</span><button id="rate" title="切換時間流速" aria-label="切換時間流速">1×</button><details class="settings" id="settings"><summary>設定</summary><div class="settings-panel"><button id="music-toggle" aria-pressed="false"><span>背景音樂</span><span id="music-state">關閉</span></button><p id="music-message" role="status" hidden></p></div></details></div></header>
+  <section class="metrics" aria-label="地塊狀況"><div><span>面積</span><strong id="area">100</strong><small>格</small></div><div><span>人口</span><strong id="population">20</strong><small id="capacity">/ 24</small></div><div><span>資源</span><strong id="resources">100</strong><small id="reserve"></small></div><div><span>能源</span><strong id="energy">100</strong><small>/ 100</small></div></section>
+  <section id="viewport" class="viewport" aria-label="深空視窗"><div class="scene-label"><span id="sector">深空 · 扇區 01</span><strong id="scene-title">曙光地塊</strong><span id="scene-detail">巡航中</span></div><div class="view-options"><button id="inspect" aria-pressed="false">觀察地塊</button><button id="quiet" aria-pressed="false" aria-label="切換觀景模式">觀景</button></div></section>
+  <div class="controls">
+    <section class="panel navigation"><h2>航行控制</h2><div class="heading-row"><label for="heading">航向</label><output id="bearing" for="heading">045°</output></div><input id="heading" type="range" min="0" max="359" value="45"><div class="compass" aria-hidden="true"><span>北 0°</span><span>東 90°</span><span>南 180°</span><span>西 270°</span></div><div class="speed" role="group" aria-label="航行速度"><button data-speed="0">漂流</button><button data-speed="1">巡航</button><button data-speed="2">快速</button></div><p id="navigation-note"></p></section>
+    <section id="encounter" class="panel encounter" hidden aria-live="polite"><h2 id="planet-name"></h2><p id="planet-info"></p><div id="choices" class="choices"><button id="trade" data-choice="trade">交易</button><button id="raid" data-choice="raid">掠奪</button><button data-choice="leave">離開軌道</button></div><button id="restart" hidden>開始新航程</button></section>
+    <section class="panel journal"><div class="journal-head"><h2>居民紀事</h2><button id="history" aria-expanded="false">查看歷史</button></div><ol id="events" aria-live="polite"></ol></section>
+  </div>
+</main>
+<script src="simulation.js"></script><script src="settlement.js"></script><script src="scene.js"></script><script src="interface.js"></script><script src="music.js"></script>
+</body></html>
