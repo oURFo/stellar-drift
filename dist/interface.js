@@ -69,9 +69,11 @@
     } else if (state.orbit) {
       const uninhabited = state.orbit.residents === '無居民';
       const stock = Drift.planetStock(state.orbit);
+      const population = Drift.planetPopulation(state.orbit);
       $('planet-name').textContent = state.orbit.name;
-      const encounter = uninhabited ? '未偵測到居民，可採集地表資源。' : `居民性格 · ${state.orbit.residents}。交易補給較少，掠奪可能招致反擊。`;
-      $('planet-info').textContent = `資源${stock.resources.level} · 能源${stock.energy.level}。${encounter}`;
+      const encounter = uninhabited ? '可採集地表資源。' :
+        `${state.orbit.residents} · 我方 ${state.population} 人 · 掠奪勝算 ${Math.round(100*Drift.raidChance(state.population,state.orbit))}%。`;
+      $('planet-info').textContent = `行星人口 ${population} 人 · 資源${stock.resources.level} · 能源${stock.energy.level}。${encounter}`;
       $('trade').hidden = uninhabited;
       $('raid').textContent = uninhabited ? '採集' : '掠奪';
     }

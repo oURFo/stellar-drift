@@ -5,6 +5,7 @@
   const fuel = [0, 0.6, 1.5];
   const names = ['曙環星', '藍珀星', '靜海星', '赤砂星', '霧丘星', '銀潮星', '遠燈星', '綠汐星'];
   const residents = ['和平', '好戰', '懦弱', '無居民'];
+  const defense = {和平:.85, 好戰:1.5, 懦弱:.55};
   const deposits = {
     resources: [[18,33],[36,64],[68,106]],
     energy: [[16,30],[32,57],[62,91]]
@@ -21,11 +22,28 @@
     return s.seed / 4294967296;
   }
 
+  // Coordinates and appearance also identify planets in older saves.
+  function planetSeed(planet) {
+    return (Math.imul(Math.round(planet.x*1000),19349663) ^
+      Math.imul(Math.round(planet.y*1000),73856093) ^ Math.imul(planet.hue,83492791)) >>> 0;
+  }
+
+  function planetPopulation(planet) {
+    if (planet.residents === '無居民') return 0;
+    if (planet.population !== undefined) return planet.population;
+    const source = {seed:(planetSeed(planet) ^ 0x4c6f6e67) >>> 0};
+    return 8 + Math.floor(73*random(source)**1.6);
+  }
+
+  function raidChance(population, planet) {
+    const defenders = planetPopulation(planet) * (defense[planet.residents] ?? 1);
+    const ratio = defenders / Math.max(1,population);
+    return Math.min(.98, Math.max(.02,1/(1+ratio**1.5)));
+  }
+
   function planetStock(planet) {
     if (planet.stock) return planet.stock;
-    // Coordinates and appearance also identify planets in older saves.
-    const source = {seed: (Math.imul(Math.round(planet.x*1000),19349663) ^
-      Math.imul(Math.round(planet.y*1000),73856093) ^ Math.imul(planet.hue,83492791)) >>> 0};
+    const source = {seed:planetSeed(planet)};
     const sample = (ranges) => {
       const roll = random(source);
       const tier = roll < .30 ? 0 : roll < .80 ? 1 : 2;
@@ -53,10 +71,11 @@
         residents: residents[Math.floor(random(s) * residents.length)],
         hue: Math.floor(random(s) * 360)
       };
+      if (s.sector === 1 && i === 1) planet.residents = '和平';
       planet.stock = planetStock(planet);
+      planet.population = planetPopulation(planet);
       return planet;
     });
-    if (s.sector === 1) s.planets[1].residents = '和平';
   }
 
   function create(now, seed = Math.floor(Math.random()*4294967296)) {
@@ -165,20 +184,19 @@
     if (action === 'leave') {
       note(s, `離開${planet.name}，恢復原航向。`);
     } else {
-      const peaceful = planet.residents === '和平';
-      const hostile = planet.residents === '好戰';
-      const resistance = action === 'trade' ? (hostile ? 0.4 : 0) :
-        (hostile ? 0.7 : peaceful ? 0.38 : planet.residents === '懦弱' ? 0.08 : 0);
+      const method = action === 'trade' ? 'trade' : planet.residents === '無居民' ? 'harvest' : 'raid';
+      const chance = method === 'raid' ? raidChance(s.population,planet) : 1;
+      const resistance = method === 'trade' ? (planet.residents === '好戰' ? .4 : 0) : 1-chance;
       if (random(s) < resistance) {
         const damage = Math.min(s.resources, 8);
-        s.resources -= damage;
+        s.resources = Math.round((s.resources-damage)*10)/10;
         lose(s, action === 'trade' ? 2 : 4, `${planet.name}居民發動反擊，資源 −${damage}`);
       } else {
-        const method = action === 'trade' ? 'trade' : planet.residents === '無居民' ? 'harvest' : 'raid';
         const stock = planetStock(planet);
+        const share = method === 'raid' ? .74+.38*chance : 1;
         const sample = (type) => {
           const [min,max] = rates[method][type];
-          return Math.round(stock[type].amount*(min+(max-min)*random(s)));
+          return Math.round(stock[type].amount*(min+(max-min)*random(s))*share);
         };
         const gain = sample('resources');
         const charge = Math.min(100 - s.energy, sample('energy'));
@@ -192,5 +210,5 @@
     return true;
   }
 
-  root.Drift = { create, advance, decide, note, upkeep, actualSpeed, speeds, fuel, planetStock };
+  root.Drift = { create, advance, decide, note, upkeep, actualSpeed, speeds, fuel, planetStock, planetPopulation, raidChance };
 })(typeof module === 'object' ? module.exports : globalThis);
