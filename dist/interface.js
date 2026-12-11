@@ -58,7 +58,7 @@
       button.setAttribute('aria-pressed',String(Number(button.dataset.speed) === state.speed));
       button.disabled = Boolean(state.dead);
     }
-    $('navigation-note').textContent = !persistent ? '無法使用本機存檔。' : state.orbit ? '已進入軌道漂流，能源消耗為 0。速度設定於離開軌道後生效。' :
+    $('navigation-note').textContent = !persistent ? '無法使用本機存檔。' : state.orbit ? `軌道漂流免耗能源。居民每 10 分鐘消耗 ${Drift.upkeep(state.population,true)} 資源，較航行時減少 80%。` :
       `${labels[speed]}每分鐘消耗 ${Drift.fuel[speed]} 能源。`;
     $('encounter').hidden = !state.orbit && !state.dead;
     $('choices').hidden = Boolean(state.dead);

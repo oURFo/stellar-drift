@@ -70,7 +70,7 @@
     return s;
   }
 
-  const upkeep = (population) => Math.ceil(population / 10);
+  const upkeep = (population, inOrbit = false) => Math.ceil(population / 10) / (inOrbit ? 5 : 1);
   const actualSpeed = (s) => !s.orbit && s.energy > 0 ? s.speed : 0;
 
   function lose(s, count, reason) {
@@ -137,9 +137,9 @@
     if (s.dead) return;
 
     if (s.minute % 10 === 0) {
-      const cost = upkeep(s.population);
+      const cost = upkeep(s.population, Boolean(s.orbit));
       const short = s.resources < cost;
-      s.resources = Math.max(0, s.resources - cost);
+      s.resources = Math.max(0, Math.round((s.resources - cost) * 10) / 10);
       if (short) lose(s, 1, '生存資源短缺');
     }
     if (!s.dead && s.minute % 30 === 0 && event !== 60) council(s);
