@@ -5,6 +5,10 @@
   const speedButtons = [...document.querySelectorAll('[data-speed]')];
   const labels = ['低速漂流', '巡航', '快速航行'];
   const rates = [1, 60, 600];
+  const supplyObservations = {
+    resources: {稀少:'地表只探到零星礦脈', 中等:'幾處地帶有礦脈訊號', 豐富:'掃描在多處地表都有回波'},
+    energy: {稀少:'能源訊號微弱', 中等:'能辨認出幾處能源訊號', 豐富:'能源訊號從軌道上就很清楚'}
+  };
   let rateIndex = 0;
   let history = false;
   let persistent = true;
@@ -67,13 +71,14 @@
       $('planet-name').textContent = '航程結束';
       $('planet-info').textContent = `${state.dead}。地塊存活 ${timeLabel(state.minute)}。`;
     } else if (state.orbit) {
-      const uninhabited = state.orbit.residents === '無居民';
       const stock = Drift.planetStock(state.orbit);
       const population = Drift.planetPopulation(state.orbit);
+      const uninhabited = population === 0;
       $('planet-name').textContent = state.orbit.name;
-      const encounter = uninhabited ? '可採集地表資源。' :
-        `${state.orbit.residents} · 我方 ${state.population} 人 · 掠奪勝算 ${Math.round(100*Drift.raidChance(state.population,state.orbit))}%。`;
-      $('planet-info').textContent = `行星人口 ${population} 人 · 資源${stock.resources.level} · 能源${stock.energy.level}。${encounter}`;
+      const activity = uninhabited ? '地表未見居民活動' : '地表可見聚落活動';
+      const minerals = supplyObservations.resources[stock.resources.level];
+      const energy = supplyObservations.energy[stock.energy.level];
+      $('planet-info').textContent = `觀察員回報｜${activity}，估計人口 ${population} 人。${minerals}，${energy}。`;
       $('trade').hidden = uninhabited;
       $('raid').textContent = uninhabited ? '採集' : '掠奪';
     }
